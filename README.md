@@ -20,8 +20,11 @@ A nonogram (paint-by-numbers) solver built from scratch for make.fun's
   placements (or a single cell when a line has too many), with a fixed
   node budget derived from puzzle size.
 - `parse.ts` / `output.ts` — puzzle parsing and solution writing.
-- `main.ts` — thin entry point: reads `/input/<id>/puzzle.txt` for
-  `i001`–`i010`, writes `/output/<id>/solution.txt`.
+- `main.ts` — thin entry point: reads `<input>/<id>/puzzle.txt` for
+  `i001`–`i010`, writes `<output>/<id>/solution.txt`. The directories come
+  from the `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR` environment variables
+  the harness sets (in the grading container those are `/input` and
+  `/output`), falling back to `/input` and `/output` when unset.
 
 Small puzzles (max side ≤ 32) are solved by propagation + search. Large
 puzzles (40–70 a side) are nearly-unique random puzzles where line solving
@@ -30,14 +33,17 @@ there instead of risking the 60-second wall budget.
 
 ## Determinism
 
-No clock, no randomness, no environment reads: the same input always yields
-byte-identical output. Work is budgeted by puzzle size only (a fixed node
-budget per puzzle), never by elapsed time.
+No clock, no randomness: the same input always yields byte-identical
+output. The only environment reads are `MAKEFUN_INPUT_DIR` /
+`MAKEFUN_OUTPUT_DIR`, which name the input/output directories (not a source
+of variation — the harness sets them identically for both executions).
+Work is budgeted by puzzle size only (a fixed node budget per puzzle),
+never by elapsed time.
 
 ## Run
 
 ```sh
-node main.ts            # reads /input, writes /output (the graded run)
+node main.ts            # the graded run: reads MAKEFUN_INPUT_DIR (or /input), writes MAKEFUN_OUTPUT_DIR (or /output)
 node main.ts in/ out/   # local testing with explicit directories
 ```
 
