@@ -3,8 +3,11 @@
 //
 // Node 22 runs this file as-is (erasable TypeScript; this code is plain
 // JavaScript). Usage: node main.ts [inputDir] [outputDir] — the grader runs
-// it with no arguments, which means /input and /output. No clock, no
-// randomness, no environment: the same input always yields byte-identical
+// it with no arguments, in which case the input/output directories come
+// from the MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR environment variables the
+// harness sets (in the grading container those are /input and /output), and
+// fall back to /input and /output when unset. No clock, no randomness, no
+// other environment reads: the same input always yields byte-identical
 // output. Work is budgeted by puzzle size only, never by elapsed time, so
 // the run stays well inside the 60 s wall budget on any machine.
 //
@@ -62,6 +65,8 @@ export function run(inputDir, outputDir) {
   return results;
 }
 
-const inputDir = process.argv[2] ?? '/input';
-const outputDir = process.argv[3] ?? '/output';
+const inputDir =
+  process.argv[2] ?? process.env.MAKEFUN_INPUT_DIR ?? '/input';
+const outputDir =
+  process.argv[3] ?? process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 run(inputDir, outputDir);
